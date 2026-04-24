@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Fun Quiz for My GF ❤️</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:100%;min-height:100%}
+    body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#ffb6d5,#ffd6ea);min-height:100vh;min-height:100svh;display:flex;justify-content:center;align-items:center;padding:12px;overflow-x:hidden;-webkit-text-size-adjust:100%}
+    main{width:100%;display:flex;justify-content:center;align-items:center}
+    .game-quiz-container{width:100%;max-width:420px;min-height:85svh;background:rgba(255,255,255,.96);border-radius:28px;box-shadow:0 12px 30px rgba(0,0,0,.12);display:flex;flex-direction:column;overflow:hidden}
+    .game-details-container{padding:16px 14px 10px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;text-align:center}
+    .game-details-container h1{font-size:16px;color:#ff4f93;font-weight:700}
+    .game-question-container{padding:18px 16px;border-top:2px solid #ffd1df;border-bottom:2px solid #ffd1df;min-height:110px;display:flex;align-items:center;justify-content:center}
+    .game-question-container h1{font-size:20px;line-height:1.4;text-align:center;color:#222;word-break:break-word}
+    .game-options-container{padding:14px;display:grid;grid-template-columns:1fr;gap:12px}
+    .game-options-container span{display:block;width:100%}
+    .game-options-container input[type=radio]{display:none}
+    .game-options-container label{display:flex;align-items:center;justify-content:center;min-height:54px;padding:12px 14px;border:2px solid #ff9fb8;border-radius:18px;background:#fff;color:#333;font-size:16px;font-weight:600;text-align:center;line-height:1.3;cursor:pointer;transition:.2s ease;word-break:break-word;-webkit-tap-highlight-color:transparent}
+    .game-options-container input[type=radio]:checked + label{background:linear-gradient(135deg,#ff4f93,#ff6b6b);color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(255,79,147,.28)}
+    .next-button-container{padding:14px 16px 18px;display:flex;justify-content:center}
+    .next-button-container button{width:100%;max-width:210px;min-height:50px;border:none;border-radius:999px;background:linear-gradient(135deg,#ff4f93,#ff6b6b);color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+    .modal-container{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;padding:16px;align-items:center;justify-content:center}
+    .modal-content-container{width:100%;max-width:360px;background:linear-gradient(135deg,#ff88b6,#ffc4dd);border-radius:24px;padding:24px 18px;text-align:center;color:#fff}
+    .modal-content-container h1{font-size:22px;margin-bottom:14px}
+    .grade-details p{font-size:16px;margin:8px 0;font-weight:600}
+    .modal-button-container button{margin-top:14px;width:100%;min-height:48px;border:none;border-radius:999px;background:#fff;color:#ff4f93;font-weight:700;font-size:16px}
+    @media (min-width:480px){.game-options-container{grid-template-columns:1fr 1fr}.game-question-container h1{font-size:22px}}
+    @media (max-width:360px){body{padding:8px}.game-quiz-container{min-height:90svh;border-radius:22px}.game-details-container h1{font-size:14px}.game-question-container h1{font-size:18px}.game-options-container label{min-height:50px;font-size:15px}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="modal-container" id="score-modal">
+      <div class="modal-content-container">
+        <h1>Quiz Complete! ❤️</h1>
+        <div class="grade-details">
+          <p>Right Answers: <span id="right-answers"></span></p>
+          <p>Wrong Answers: <span id="wrong-answers"></span></p>
+          <p>Score: <span id="grade-percentage"></span>%</p>
+          <p><span id="remarks"></span></p>
+        </div>
+        <div class="modal-button-container">
+          <button id="play-again-btn">Play Again</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-quiz-container">
+      <div class="game-details-container">
+        <h1>Score: <span id="player-score">0</span> / 5</h1>
+        <h1>Question: <span id="question-number">1</span> / 5</h1>
+      </div>
+
+      <div class="game-question-container">
+        <h1 id="display-question">Click Next to Start!</h1>
+      </div>
+
+      <div class="game-options-container">
+        <span><input type="radio" id="option-one" name="option" value="optionA"><label for="option-one" id="option-one-label"></label></span>
+        <span><input type="radio" id="option-two" name="option" value="optionB"><label for="option-two" id="option-two-label"></label></span>
+        <span><input type="radio" id="option-three" name="option" value="optionC"><label for="option-three" id="option-three-label"></label></span>
+        <span><input type="radio" id="option-four" name="option" value="optionD"><label for="option-four" id="option-four-label"></label></span>
+      </div>
+
+      <div class="next-button-container">
+        <button id="next-btn">Next</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const questions = [
+      {question:"What's my favorite thing about you?",optionA:"Your smile 😍",optionB:"Your laugh 😂",optionC:"Your hugs 🤗",optionD:"All of the above! ❤️",correctOption:"optionD"},
+      {question:"Where did we have our first date?",optionA:"Park",optionB:"Cafe",optionC:"Movie",optionD:"Home",correctOption:"optionB"},
+      {question:"What's our inside joke?",optionA:"Pizza always wins 🍕",optionB:"Custom joke here!",optionC:"Dance fails 💃",optionD:"Silly selfies 🤪",correctOption:"optionB"},
+      {question:"Best late-night snack we share?",optionA:"Ice cream 🍨",optionB:"Chips",optionC:"Chocolate 🍫",optionD:"Whatever's in fridge!",correctOption:"optionD"},
+      {question:"What emoji represents us?",optionA:"❤️",optionB:"😘",optionC:"💑",optionD:"All together! 🔥",correctOption:"optionD"}
+    ];
+
+    let shuffledQuestions = [];
+    let questionNumber = 1;
+    let playerScore = 0;
+    let wrongAttempt = 0;
+    let indexNumber = -1;
+
+    function startGame(){
+      shuffledQuestions = questions.slice().sort(()=>Math.random()-0.5);
+      questionNumber = 1; playerScore = 0; wrongAttempt = 0; indexNumber = -1;
+      document.getElementById('player-score').textContent = '0';
+      document.getElementById('question-number').textContent = '1';
+      document.getElementById('display-question').textContent = 'Click Next to Start!';
+      ['option-one-label','option-two-label','option-three-label','option-four-label'].forEach(id=>document.getElementById(id).textContent='');
+      document.getElementById('score-modal').style.display = 'none';
+      unCheckRadioButtons();
+      resetOptionBackground();
+      document.getElementById('next-btn').textContent = 'Next';
+    }
+
+    function NextQuestion(index){
+      const q = shuffledQuestions[index];
+      if(!q) return;
+      document.getElementById('question-number').textContent = questionNumber;
+      document.getElementById('player-score').textContent = playerScore;
+      document.getElementById('display-question').textContent = q.question;
+      document.getElementById('option-one-label').textContent = q.optionA;
+      document.getElementById('option-two-label').textContent = q.optionB;
+      document.getElementById('option-three-label').textContent = q.optionC;
+      document.getElementById('option-four-label').textContent = q.optionD;
+    }
+
+    function checkForAnswer(){
+      const q = shuffledQuestions[indexNumber];
+      if(!q) return false;
+      const selected = Array.from(document.getElementsByName('option')).find(o=>o.checked);
+      if(!selected){ alert('Pick an option first! 😉'); return false; }
+      const map = {optionA:'option-one-label', optionB:'option-two-label', optionC:'option-three-label', optionD:'option-four-label'};
+      const correctLabelId = map[q.correctOption];
+      if(selected.value === q.correctOption){
+        document.getElementById(correctLabelId).style.background = 'linear-gradient(135deg, #4ecdc4, #2ecc71)';
+        playerScore++;
+      } else {
+        document.getElementById(selected.id + '-label').style.background = '#ff6b6b';
+        document.getElementById(correctLabelId).style.background = 'linear-gradient(135deg, #4ecdc4, #2ecc71)';
+        wrongAttempt++;
+      }
+      return true;
+    }
+
+    function handleNextQuestion(){
+      if(indexNumber === -1){
+        indexNumber = 0;
+        NextQuestion(indexNumber);
+        document.getElementById('next-btn').textContent = 'Submit';
+        return;
+      }
+      if(!checkForAnswer()) return;
+      setTimeout(()=>{
+        
